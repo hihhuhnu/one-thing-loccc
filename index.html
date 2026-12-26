@@ -929,6 +929,11 @@
   ring.style.strokeDasharray = CIRC;
   ring.style.strokeDashoffset = 0;
 
+  function cancelTimer(){
+    // Browser intervals and timeouts share IDs: at zero the prompt replaces the countdown.
+    clearInterval(state.timerId);
+    state.timerId = null;
+  }
   function startTimer(){
     state.duration = state.demo ? 15 : 60;
     state.left = state.duration; state.paused = false; state._shownSec = null;
@@ -945,7 +950,7 @@
     $("timerOverlay").classList.add("show");
     $("askOverlay").classList.remove("show");
     drawTimer();
-    clearInterval(state.timerId);
+    cancelTimer();
     state.timerId = setInterval(tick, 250);
     state._last = Date.now();
   }
@@ -970,10 +975,11 @@
     state.left -= dt;
     if (state.left <= 0){
       state.left = 0; drawTimer();
-      clearInterval(state.timerId);
+      cancelTimer();
       beep();
       if (navigator.vibrate) navigator.vibrate([120,60,120]);
-      setTimeout(function(){
+      state.timerId = setTimeout(function(){
+        state.timerId = null;
         $("timerOverlay").classList.remove("show");
         $("askSub").textContent = state.demo
           ? "Demo done — that's the whole loop. · 演示完成，这就是完整流程。"
@@ -1021,7 +1027,7 @@
       return;
     }
     disarmStop();
-    clearInterval(state.timerId);
+    cancelTimer();
     $("timerOverlay").classList.remove("show");
     toast("Stopped. The step is still here when you're ready. · 停下了，第一步还在，准备好再来。");
   });
@@ -1033,7 +1039,7 @@
     toast("No pressure. Start again when ready. · 没关系，准备好再开始。");
   });
   $("finishEarlyBtn").addEventListener("click", function(){
-    clearInterval(state.timerId);
+    cancelTimer();
     $("timerOverlay").classList.remove("show");
     completeOneThing();
   });
